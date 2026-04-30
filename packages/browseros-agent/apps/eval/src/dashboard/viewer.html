@@ -736,7 +736,7 @@
   }
 
   function artifactPath(task, artifact) {
-    const manifestPath = task.paths?.[artifact];
+    const manifestPath = task.paths && task.paths[artifact];
     if (typeof manifestPath === 'string' && manifestPath.length > 0) {
       return manifestPath.replace(/^\/+/, '');
     }
@@ -752,8 +752,10 @@
     return `${basePath}/${path.replace(/^\/+/, '')}`;
   }
 
-  function reportUrl(manifest) {
-    return runArtifactUrl(manifest?.reportPath);
+  function reportUrl(manifest, task) {
+    const url = runArtifactUrl(manifest && manifest.reportPath);
+    if (!url || !task) return url;
+    return `${url}#${encodeURIComponent(task.queryId || task.id || '')}`;
   }
 
   function metadataUrl(task) {
@@ -940,6 +942,14 @@
       html += '<div class="db-section">';
       html += '<span class="db-label">Duration</span>';
       html += `<span class="db-value">${fmtDuration(task.durationMs)}</span>`;
+      html += '</div>';
+    }
+
+    const reportLink = reportUrl(manifest, task);
+    if (reportLink) {
+      html += '<div class="db-section">';
+      html += '<span class="db-label">Report</span>';
+      html += `<span class="db-value"><a href="${escAttr(reportLink)}" target="_blank" rel="noopener">Open task analysis</a></span>`;
       html += '</div>';
     }
 

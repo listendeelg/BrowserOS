@@ -36,21 +36,14 @@ export interface PublishCliArgs {
   target: PublishTarget
 }
 
-export interface ReportCliArgs {
-  command: 'report'
-  runDir: string
-  outPath?: string
-}
-
 export type EvalCliArgs =
   | LegacyCliArgs
   | SuiteCliArgs
   | RunCliArgs
   | GradeCliArgs
   | PublishCliArgs
-  | ReportCliArgs
 
-const COMMANDS = new Set(['suite', 'run', 'grade', 'publish', 'report'])
+const COMMANDS = new Set(['suite', 'run', 'grade', 'publish'])
 
 function stringValue(value: string | boolean | undefined): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined
@@ -170,18 +163,6 @@ export function parseEvalCliArgs(argv: string[]): EvalCliArgs {
       const target = publishTarget(stringValue(values.target))
       if (!target) throw new Error('publish requires --target')
       return { command: 'publish', runDir, target }
-    }
-    case 'report': {
-      const { values } = parseArgs({
-        args: rest,
-        options: { run: { type: 'string' }, out: { type: 'string' } },
-      })
-      const runDir = stringValue(values.run)
-      if (!runDir) throw new Error('report requires --run')
-      const outPath = stringValue(values.out)
-      return outPath
-        ? { command: 'report', runDir, outPath }
-        : { command: 'report', runDir }
     }
     default:
       return parseLegacyArgs(argv)

@@ -55,7 +55,6 @@ async function writeRunFixture(
     JSON.stringify({ passRate: 1, avgDurationMs: 1200 }),
   )
   await writeFile(join(runDir, 'report.html'), '<html>report</html>')
-  await writeFile(join(runDir, 'report.json'), '{"schemaVersion":1}')
   return { runDir, runId: `${configName}-${timestamp}` }
 }
 
@@ -114,9 +113,6 @@ describe('R2Publisher', () => {
     )
     expect(byKey.get(`runs/${runId}/report.html`)?.ContentType).toBe(
       'text/html',
-    )
-    expect(byKey.get(`runs/${runId}/report.json`)?.ContentType).toBe(
-      'application/json',
     )
     expect(byKey.get('viewer.html')?.ContentType).toBe('text/html')
     expect(result.viewerUrl).toBe(

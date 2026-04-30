@@ -61,25 +61,4 @@ describe('parseEvalCliArgs', () => {
       parseEvalCliArgs(['publish', '--run', 'results/run-1']),
     ).toThrow('publish requires --target')
   })
-
-  it('parses report generation commands', () => {
-    expect(parseEvalCliArgs(['report', '--run', 'results/run-1'])).toEqual({
-      command: 'report',
-      runDir: 'results/run-1',
-    })
-
-    expect(
-      parseEvalCliArgs([
-        'report',
-        '--run',
-        'results/run-1',
-        '--out',
-        '/tmp/eval-report.html',
-      ]),
-    ).toEqual({
-      command: 'report',
-      runDir: 'results/run-1',
-      outPath: '/tmp/eval-report.html',
-    })
-  })
 })

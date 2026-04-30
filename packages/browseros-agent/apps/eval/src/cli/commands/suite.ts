@@ -9,7 +9,6 @@ import { type EvalVariant, resolveVariant } from '../../suites/resolve-variant'
 import type { EvalSuite } from '../../suites/schema'
 import { type EvalConfig, EvalConfigSchema } from '../../types'
 import type { PublishTarget } from '../args'
-import { generateReportForRun } from './report'
 
 type Env = Record<string, string | undefined>
 
@@ -38,7 +37,6 @@ export type ResolvedSuiteCommand =
 
 export interface SuiteCommandDeps {
   runEval?: (options: RunEvalOptions) => Promise<RunEvalResult | undefined>
-  generateReport?: (options: { runDir: string }) => Promise<void>
   publishRun?: (options: {
     runDir: string
     target: PublishTarget
@@ -178,7 +176,6 @@ export async function runSuiteCommand(
   deps: SuiteCommandDeps = {},
 ): Promise<void> {
   const runEval = deps.runEval ?? defaultRunEval
-  const generateReport = deps.generateReport ?? generateReportForRun
   const resolved = await resolveSuiteCommand(options)
   const runOptions: RunEvalOptions =
     resolved.kind === 'config'
@@ -190,20 +187,9 @@ export async function runSuiteCommand(
         }
 
   const result = await runEval(runOptions)
-  const outputDir = result?.outputDir
-
-  if (outputDir) {
-    try {
-      await generateReport({ runDir: outputDir })
-    } catch (error) {
-      console.warn(
-        `Report generation failed: ${error instanceof Error ? error.message : String(error)}`,
-      )
-    }
-  }
-
   if (!options.publishTarget) return
 
+  const outputDir = result?.outputDir
   if (!outputDir) {
     throw new Error('publish requested but runner did not return an outputDir')
   }
