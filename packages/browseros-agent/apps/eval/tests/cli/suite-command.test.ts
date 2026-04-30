@@ -133,4 +133,47 @@ describe('suite command', () => {
     expect(calls[1].config).toBeDefined()
     expect(calls[1].dataPath?.endsWith('tasks.jsonl')).toBe(true)
   })
+
+  it('generates the run report before publishing', async () => {
+    const events: string[] = []
+    await runSuiteCommand(
+      {
+        configPath: 'apps/eval/configs/legacy/browseros-agent-weekly.json',
+        publishTarget: 'r2',
+        env: {},
+      },
+      {
+        runEval: async () => {
+          events.push('run')
+          return {
+            outputDir:
+              '/tmp/eval-results/browseros-agent-weekly/2026-04-30-0000',
+            summary: {
+              total: 0,
+              completed: 0,
+              failed: 0,
+              timeout: 0,
+              passRate: 0,
+              avgDurationMs: 0,
+              errorsBySource: {},
+              totalWarnings: 0,
+              results: [],
+            },
+          }
+        },
+        generateReport: async ({ runDir }) => {
+          events.push(`report:${runDir}`)
+        },
+        publishRun: async ({ runDir }) => {
+          events.push(`publish:${runDir}`)
+        },
+      },
+    )
+
+    expect(events).toEqual([
+      'run',
+      'report:/tmp/eval-results/browseros-agent-weekly/2026-04-30-0000',
+      'publish:/tmp/eval-results/browseros-agent-weekly/2026-04-30-0000',
+    ])
+  })
 })

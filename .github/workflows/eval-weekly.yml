@@ -97,12 +97,22 @@ jobs:
           EVAL_R2_CDN_BASE_URL: ${{ secrets.EVAL_R2_CDN_BASE_URL }}
         run: bun apps/eval/scripts/weekly-report.ts /tmp/eval-report.html
 
-      - name: Upload report as artifact
+      - name: Upload trend report as artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: eval-report-${{ github.run_id }}
           path: /tmp/eval-report.html
+
+      - name: Upload run analysis report as artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-run-report-${{ github.run_id }}
+          path: |
+            packages/browseros-agent/apps/eval/results/**/report.html
+            packages/browseros-agent/apps/eval/results/**/report.json
+          if-no-files-found: warn
 
       - name: Upload server stderr logs (for post-mortem on startup failures)
         if: always()

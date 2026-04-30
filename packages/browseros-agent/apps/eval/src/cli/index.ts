@@ -3,6 +3,7 @@ import { runEval } from '../runs/eval-runner'
 import { type EvalCliArgs, parseEvalCliArgs } from './args'
 import { runGradeCommand } from './commands/grade'
 import { publishRun, runPublishCommand } from './commands/publish'
+import { runReportCommand } from './commands/report'
 import { runRunCommand } from './commands/run'
 import { runSuiteCommand } from './commands/suite'
 
@@ -17,6 +18,7 @@ Usage:
   bun run eval run --suite <suite.json> --variant <id>
   bun run eval grade --run <results/run-dir>
   bun run eval publish --run <results/run-dir> --target r2
+  bun run eval report --run <results/run-dir> [--out report.html]
   bun run eval -c <config.json>
 `
 }
@@ -65,6 +67,9 @@ export async function runCli(
       break
     case 'publish':
       await runPublishCommand(args)
+      break
+    case 'report':
+      await runReportCommand(args)
       break
   }
 }

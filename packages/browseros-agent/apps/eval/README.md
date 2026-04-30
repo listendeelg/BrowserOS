@@ -33,12 +33,17 @@ Runs immediately. Dashboard still available at `http://localhost:9900` for live 
 
 The `suite` command is the workflow-compatible full loop: execute tasks, run graders, write artifacts, and optionally publish to R2. The old `-c` form remains supported during migration.
 
+Suite runs also generate a per-run analysis report automatically after graders finish. The report is independent from graders: it reads the local run artifacts and writes `report.html` plus `report.json` into the run directory. If Claude Agent SDK credentials are unavailable, the report falls back to deterministic summaries instead of failing the eval.
+
 ```bash
 bun run eval run --config configs/legacy/browseros-agent-weekly.json
 bun run eval suite --suite configs/suites/agisdk-daily-10.json --variant kimi-fireworks --publish r2
 bun run eval grade --run results/browseros-agent-weekly/2026-04-29-1430
+bun run eval report --run results/browseros-agent-weekly/2026-04-29-1430
 bun run eval publish --run results/browseros-agent-weekly/2026-04-29-1430 --target r2
 ```
+
+Open `report.html` directly for local runs. Published R2 runs expose the report from the static viewer with a **Run Report** link, and the direct path is `EVAL_R2_CDN_BASE_URL/runs/<run-id>/report.html`.
 
 Config files live in two groups:
 
@@ -274,6 +279,8 @@ results/
           001.png              # Step-by-step screenshots
           002.png
       summary.json             # Aggregate pass rates
+      report.html              # Self-contained per-run failure analysis
+      report.json              # Structured report data
 ```
 
 R2 publishing preserves the task files under `runs/<run-id>/...`, writes `runs/<run-id>/manifest.json`, and uploads `viewer.html` at the bucket root. The viewer URL is `EVAL_R2_CDN_BASE_URL/viewer.html?run=<run-id>`.
