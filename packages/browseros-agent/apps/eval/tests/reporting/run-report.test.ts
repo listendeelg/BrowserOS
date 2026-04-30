@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { buildReportAnalyzerEnv } from '../../src/reporting/run-report/analysis-agent'
 import { loadRunArtifacts } from '../../src/reporting/run-report/artifact-loader'
 import { generateRunReport } from '../../src/reporting/run-report/generator'
 import { digestMessages } from '../../src/reporting/run-report/trajectory-digest'
@@ -106,6 +107,22 @@ async function writeReportFixture(): Promise<string> {
 }
 
 describe('run report generation', () => {
+  it('limits Claude analyzer environment to required variables', () => {
+    expect(
+      buildReportAnalyzerEnv({
+        CLAUDE_CODE_OAUTH_TOKEN: 'token',
+        HOME: '/home/test',
+        PATH: '/bin',
+        EVAL_R2_SECRET_ACCESS_KEY: 'secret',
+      }),
+    ).toEqual({
+      CLAUDECODE: '',
+      CLAUDE_CODE_OAUTH_TOKEN: 'token',
+      HOME: '/home/test',
+      PATH: '/bin',
+    })
+  })
+
   it('loads task artifacts from a local run directory', async () => {
     const runDir = await writeReportFixture()
 
@@ -179,6 +196,7 @@ describe('run report generation', () => {
         },
       ],
     })
+    expect(reportJson.tasks[0].finalScreenshotDataUri).toBeUndefined()
     expect(reportHtml).toContain('AGI SDK Criteria')
     expect(reportHtml).toContain('data:image/png;base64,cG5n')
     expect(reportHtml).toContain(

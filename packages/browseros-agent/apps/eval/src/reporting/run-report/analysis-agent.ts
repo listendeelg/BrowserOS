@@ -39,6 +39,17 @@ const REPORT_ANALYSIS_SCHEMA = {
   },
 }
 
+export function buildReportAnalyzerEnv(
+  env: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const result: Record<string, string> = { CLAUDECODE: '' }
+  for (const key of ['CLAUDE_CODE_OAUTH_TOKEN', 'HOME', 'PATH']) {
+    const value = env[key]
+    if (value) result[key] = value
+  }
+  return result
+}
+
 function buildPrompt(input: AnalyzeTaskInput): string {
   const graderResults = JSON.stringify(input.task.graderResults, null, 2)
   const criteria = JSON.stringify(input.criteria, null, 2)
@@ -133,18 +144,16 @@ export class ClaudeRunReportAnalyzer implements RunReportAnalyzer {
         model: this.model,
         cwd: input.task.taskDir,
         allowedTools: ['Read', 'Glob', 'Grep'],
+        // Read-only tools are allowed without interactive prompts so the
+        // scheduled eval job can generate reports unattended.
         permissionMode: 'bypassPermissions',
-        allowDangerouslySkipPermissions: true,
         maxTurns: DEFAULT_MAX_TURNS,
         maxBudgetUsd: DEFAULT_MAX_BUDGET_USD,
         outputFormat: {
           type: 'json_schema',
           schema: REPORT_ANALYSIS_SCHEMA,
         },
-        env: {
-          ...process.env,
-          CLAUDECODE: '',
-        },
+        env: buildReportAnalyzerEnv(),
       },
     })) {
       if (message.type === 'result') {

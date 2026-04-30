@@ -204,6 +204,15 @@ async function buildTaskReport(
   }
 }
 
+function reportForJson(report: RunReport): RunReport {
+  return {
+    ...report,
+    tasks: report.tasks.map(({ finalScreenshotDataUri: _drop, ...task }) => ({
+      ...task,
+    })),
+  }
+}
+
 /** Generates report.json and report.html from a local eval run directory. */
 export async function generateRunReport(
   options: GenerateRunReportOptions,
@@ -229,7 +238,7 @@ export async function generateRunReport(
 
   await mkdir(dirname(htmlPath), { recursive: true })
   await mkdir(dirname(jsonPath), { recursive: true })
-  await writeFile(jsonPath, JSON.stringify(report, null, 2))
+  await writeFile(jsonPath, JSON.stringify(reportForJson(report), null, 2))
   await writeFile(htmlPath, renderRunReportHtml(report))
 
   return { htmlPath, jsonPath, report }
